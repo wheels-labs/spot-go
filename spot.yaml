@@ -1,0 +1,24 @@
+apiVersion: wheels/draft
+kind: Spot
+metadata: {name: go}
+spec:
+  title: Change a Go app, and let CI test it and build its image
+  description: |
+    A small web app in a git repository of your own, with CI. Change it and push: the platform
+    tests it and builds its image, and you run that image and see your change in the browser.
+  tags: [go, git, ci, docker]
+  needs: [git]
+  personas:
+    - {name: dev, git: write}
+  repos:
+    - {name: go, app: https://github.com/wheels-labs/app-go@v0.0.1}
+  recipes:
+    kvm:
+      vms:
+        - name: main
+          vm: wheels-labs/docker:v0.0.3
+          files:
+            - {from: home/run-app, to: /home/wheels/run-app}
+      expose:
+        # Nothing answers here until run-app has run the app.
+        - {machine: main, port: 8080, name: go}

@@ -1,0 +1,38 @@
+#!/bin/bash
+# Runs the newest image that CI pushed for this session's repo "go", on port 8080, in place of
+# the one that runs now.
+set -euo pipefail
+
+fail() { echo "run-app: $1" >&2; exit 1; }
+
+# wheels told git where the session's repos are: https://git.<domain>/<session>/. Its images
+# are at registry.<domain>/<session>/.
+repos=$(sed -n 's|^\[credential "https://git\.\(.*\)/"\]$|\1|p' ~/.config/git/config 2>/dev/null | head -n 1 || true)
+[ -n "$repos" ] || fail "this VM has no git from wheels"
+registry=registry.${repos%%/*}
+image=$registry/${repos#*/}/go:latest
+
+# wheels put the login of the session's registry here; it can only pull.
+login=$HOME/.docker
+[ -r "$login/config.json" ] || fail "this VM has no login for the session's registry: start the session again"
+
+echo "Pulling $image"
+if ! said=$(sudo docker --config "$login" pull --quiet "$image" 2>&1); then
+  if grep -qiE 'manifest unknown|not found' <<<"$said"; then
+    fail "there's no image yet: push a change to main, and wait until its CI run has passed"
+  fi
+  fail "$said"
+fi
+
+sudo docker rm --force app >/dev/null 2>&1 || true
+sudo docker run --detach --name app --restart unless-stopped --publish 8080:8080 \
+  --read-only --cap-drop ALL "$image" >/dev/null
+
+for _ in {1..20}; do
+  if curl -fsS http://localhost:8080/healthz >/dev/null 2>&1; then
+    echo "It runs: $(curl -fsS http://localhost:8080/ | sed -n 's|.*<code>\(.*\)</code>.*|version \1|p')"
+    exit 0
+  fi
+  sleep 0.5
+done
+fail "the app doesn't answer; see: sudo docker logs app"
