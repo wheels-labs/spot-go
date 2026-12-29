@@ -5,10 +5,10 @@ Change a small Go app, push it, and let CI test it and build its image: a spot f
 
 | | |
 |---|---|
-| `main` | a VM with Docker, from [`vm-docker`](https://github.com/wheels-labs/vm-docker): 2 CPUs, 2 GiB |
+| `dev` | a VM with Docker, from [`vm-docker`](https://github.com/wheels-labs/vm-docker): 2 CPUs, 2 GiB |
 | the repo `go` | a copy of [`app-go`](https://github.com/wheels-labs/app-go), in the platform's Gitea, for this session only |
-| the persona `dev` | who you are in git: it may push to the repo |
-| port 8080 of `main` | exposed on your server, for the app's page |
+| the persona `dev` (called as the VM) | who you are in git: it may push to the repo |
+| port 8080 of the VM `dev` | exposed on your server, for the app's page |
 
 It needs the platform with CI on: `platform: {ci: true}` in `~/.config/wheels/config.yaml`, then
 `wheels platform start`.
