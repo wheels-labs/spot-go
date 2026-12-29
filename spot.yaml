@@ -16,7 +16,7 @@ spec:
     kvm:
       vms:
         - name: dev
-          vm: wheels-labs/docker:v0.0.3
+          vm: wheels-labs/docker:v0.0.4
           files:
             - {from: home/run-app, to: /home/wheels/run-app}
       expose:
