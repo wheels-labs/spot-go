@@ -8,9 +8,9 @@ Change a small Go app, push it, and let CI test it and build its image: a spot f
 | `dev` | a VM with Docker, from [`vm-docker`](https://github.com/wheels-labs/vm-docker): 2 CPUs, 2 GiB |
 | the repo `go` | a copy of [`app-go`](https://github.com/wheels-labs/app-go), in the platform's Gitea, for this session only |
 | the persona `dev` (called as the VM) | who you are in git: it may push to the repo |
-| port 8080 of the VM `dev` | exposed on your server, for the app's page |
+| the service `go` | port 8080 of the VM `dev`, open to your home network, for the app's page |
 
-It needs the platform with CI on: `platform: {ci: true}` in `~/.config/wheels/config.yaml`, then
+It needs `wheels` v0.10.0 or newer, and the platform with CI on: `platform: {ci: true}` in `~/.config/wheels/config.yaml`, then
 `wheels platform start`.
 
 ## 1. Start
@@ -65,11 +65,16 @@ and it says so.
 On your machine:
 
 ```bash
-wheels expose list          # demo's line has the server and the port, such as server:20001
+wheels spot services demo   # the row of go has the server and the port, such as server:20001
 ```
 
 Open `http://<server>:<port>/` in your browser. **There's no login:** anyone in your home network who
 reaches the server can see the page.
+
+`wheels spot open demo go` opens it for you too, through `wheels serve`, at a `localhost` address with your
+own login. To keep the page to yourself, `wheels spot open demo go --to me` takes the server's port away;
+`wheels spot open demo go --to network` gives the home network one again. `wheels spot close demo go`
+closes the service altogether.
 
 ## 6. Go on
 
