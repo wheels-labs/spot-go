@@ -19,6 +19,6 @@ spec:
           vm: wheels-labs/docker:v0.0.4
           files:
             - {from: home/run-app, to: /home/wheels/run-app}
-      expose:
+      services:
         # Nothing answers here until run-app has run the app.
-        - {machine: dev, port: 8080, name: go}
+        go: {machine: dev, port: 8080, open: network}
